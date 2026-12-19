@@ -21,7 +21,7 @@ import { highlightBuilding } from './building-highlight.ts';
 import { entranceMarkers } from './entrances.ts';
 import { basemap, campusTileUrls } from './basemap.ts';
 import { CAMPUS_CENTER, MAP_BOUNDS } from './campus.ts';
-import { CATEGORIES } from './categories.ts';
+import { CATEGORIES, type Category } from './categories.ts';
 import { eventList } from './event-list.ts';
 import {
   eventsOnDay,
@@ -58,7 +58,7 @@ import { createLongPress, listenForLongPress, type ScreenPoint } from './long-pr
 import { setUpPlaceSearch } from './place-search.ts';
 import { setUpPrint } from './print.ts';
 import { openSavedPlaces, setUpSavedPlaces, type SavedPlacesUi } from './saved-places.ts';
-import { rankPlaces, type Place, type PlaceCollection } from './places.ts';
+import { countByCategory, rankPlaces, type Place, type PlaceCollection } from './places.ts';
 import { ResetNorthControl } from './reset-north-control.ts';
 import {
   BasemapLoader,
@@ -340,7 +340,7 @@ if (!supportsWebGL2(() => document.createElement('canvas'))) {
   map.addControl(new NavigationControl({ showCompass: false }), 'bottom-right');
   map.addControl(new ScaleControl({ unit: 'metric' }), 'bottom-left');
   map.addControl(new ResetNorthControl(), 'bottom-right');
-  const legend = renderLegend();
+  const legend = renderLegend(places.features);
 
   function categoryColor(dark: boolean): ExpressionSpecification {
     return [
@@ -1369,7 +1369,7 @@ function showPlaceDetails(place: Place): void {
   placeDetails.scrollIntoView({ block: placeDetails.offsetHeight > noWebgl.clientHeight ? 'start' : 'nearest' });
 }
 
-function renderLegend(): HTMLElement {
+function renderLegend(places: readonly Place[]): HTMLElement {
   const aside = document.createElement('aside');
   aside.className = 'legend-card';
   aside.setAttribute('aria-label', 'Map legend');
@@ -1393,13 +1393,30 @@ function renderLegend(): HTMLElement {
 
   const list = document.createElement('ul');
   list.className = 'legend-list';
+  const counts = countByCategory(places);
 
-  for (const { label, color, darkColor } of Object.values(CATEGORIES)) {
+  for (const [key, { label, color, darkColor }] of Object.entries(CATEGORIES) as [
+    Category,
+    (typeof CATEGORIES)[Category],
+  ][]) {
+    const count = counts[key];
     const item = document.createElement('li');
     item.className = 'legend-item';
     item.style.setProperty('--dot-light', color);
     item.style.setProperty('--dot-dark', darkColor);
-    item.textContent = label;
+    item.setAttribute('aria-label', `${label}, ${count} ${count === 1 ? 'place' : 'places'}`);
+
+    const name = document.createElement('span');
+    name.className = 'legend-label';
+    name.setAttribute('aria-hidden', 'true');
+    name.textContent = label;
+
+    const badge = document.createElement('span');
+    badge.className = 'legend-count';
+    badge.setAttribute('aria-hidden', 'true');
+    badge.textContent = String(count);
+
+    item.append(name, badge);
     list.append(item);
   }
 
