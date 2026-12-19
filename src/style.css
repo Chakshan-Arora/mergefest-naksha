@@ -906,6 +906,14 @@ body {
   display: none;
 }
 
+.holiday-notice {
+  border-color: var(--navy);
+}
+
+.no-webgl .holiday-notice {
+  margin-bottom: 12px;
+}
+
 .place-notice button {
   min-height: 28px;
   padding: 0 8px;
@@ -975,15 +983,14 @@ body {
 .legend-item {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-size: 13px;
   color: var(--ink);
 }
 
 .legend-count {
   margin-left: auto;
-  padding-left: 6px;
-  font-size: 12px;
+  font-size: 11px;
   font-variant-numeric: tabular-nums;
   color: var(--muted);
 }
@@ -1013,7 +1020,12 @@ body {
     max-height: calc(100dvh - var(--below-tools) - 12px);
     box-sizing: border-box;
     overflow-y: auto;
-    padding: 8px 12px;
+    padding: 8px 10px;
+  }
+
+  .legend-item {
+    gap: 5px;
+    font-size: 12px;
   }
   .maplibregl-ctrl-bottom-left {
     bottom: 44px;
@@ -1164,6 +1176,19 @@ body {
 
 .place-events a {
   color: inherit;
+}
+
+.place-event-calendar {
+  display: block;
+  min-height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .place-event-time {
